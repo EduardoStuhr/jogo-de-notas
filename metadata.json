@@ -1,0 +1,6 @@
+{
+  "name": "Batalha de Notas (1 a 10)",
+  "description": "Jogo web casual multiplayer em tempo real onde amigos avaliam temas de 1 a 10 e tentam prever a média exata do grupo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
