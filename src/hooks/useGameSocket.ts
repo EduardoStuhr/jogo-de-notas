@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NotesSocket } from './NotesSocket';
 import { io, type Socket } from 'socket.io-client';
 import { COLOR_OPTIONS } from '../shared/topics';
 import type {
@@ -77,7 +78,7 @@ export function useGameSocket() {
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const socketRef = useRef<Socket | null>(null);
+  const socketRef = useRef<Socket | NotesSocket | null>(null);
   const activeJoinRef = useRef<{ roomId: string; profile: StoredProfile } | null>(null);
 
   useEffect(() => {
@@ -89,13 +90,18 @@ export function useGameSocket() {
   }, []);
 
   useEffect(() => {
-    const socket = io({
+    const socket = import.meta.env.PROD ? new NotesSocket() : io({
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 600,
     });
     socketRef.current = socket;
+    if(socket instanceof NotesSocket) socket.on('expired', (error:string)=>{
+      activeJoinRef.current=null;
+      setRoom(null);
+      setErrorMessage(error);
+    });
 
     socket.on('connect', () => {
       // Automatically resync if the client was already inside a room
