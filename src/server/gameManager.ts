@@ -261,7 +261,7 @@ export class GameManager {
     }
   }
 
-  public createRoom(socketId: string, profile: JoinProfilePayload): ActionResponse {
+  public createRoom(socketId: string, profile: JoinProfilePayload, assignedRoomId?: string): ActionResponse {
     const cleanName = sanitizeName(profile.name || '');
     if (cleanName.length < 2) {
       return { ok: false, error: 'Digite um apelido com pelo menos 2 caracteres.' };
@@ -269,7 +269,7 @@ export class GameManager {
 
     this.detachSocket(socketId, true);
 
-    const roomId = this.generateRoomId();
+    const roomId = assignedRoomId ?? this.generateRoomId();
     const playerId = (profile.playerId || `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`).slice(0, 48);
 
     const hostPlayer: InternalPlayer = {
